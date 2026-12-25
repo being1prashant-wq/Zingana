@@ -1,0 +1,165 @@
+name: Build Zigana APK
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-apks:
+    name: Build Debug & Release APKs
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK 36.1 & Build Tools
+        run: |
+          yes | sdkmanager --licenses >/dev/null || true
+          sdkmanager --install "platform-tools" "platforms;android-36.1" "build-tools;36.0.0"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Ensure Gradle wrapper is executable
+        run: chmod +x gradlew
+
+      - name: Prepare environment file
+        run: |
+          if [ ! -f .env ] && [ -f .env.example ]; then
+            cp .env.example .env
+          fi
+
+      - name: Prepare debug signing keystore
+        run: |
+          if [ ! -f debug.keystore ]; then
+            if [ -f debug.keystore.base64 ]; then
+              tr -d '\r\n' < debug.keystore.base64 | base64 -d > debug.keystore
+            fi
+            if ! keytool -list -keystore debug.keystore -storepass android >/dev/null 2>&1; then
+              echo "Generating fallback Android debug keystore."
+              rm -f debug.keystore
+              keytool -genkeypair \
+                -keystore debug.keystore \
+                -storetype JKS \
+                -keyalg RSA \
+                -keysize 2048 \
+                -validity 10000 \
+                -alias androiddebugkey \
+                -storepass android \
+                -keypass android \
+                -dname "CN=Android Debug,O=Android,C=US"
+            fi
+          fi
+
+      - name: Prepare release signing keystore
+        id: release_signing
+        env:
+          RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          RELEASE_STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+        run: |
+          KEYSTORE_FILE="$RUNNER_TEMP/release-signing.jks"
+          rm -f "$KEYSTORE_FILE"
+          if [ -n "$RELEASE_KEYSTORE_BASE64" ] && [ -n "$RELEASE_STORE_PASSWORD" ] && [ -n "$RELEASE_KEY_PASSWORD" ]; then
+            echo "Using configured GitHub Secrets for release signing."
+            printf '%s' "$RELEASE_KEYSTORE_BASE64" | tr -d '\r\n' | base64 -d > "$KEYSTORE_FILE"
+            {
+              echo "KEYSTORE_PATH=$KEYSTORE_FILE"
+              echo "STORE_PASSWORD=$RELEASE_STORE_PASSWORD"
+              echo "KEY_PASSWORD=$RELEASE_KEY_PASSWORD"
+            } >> "$GITHUB_ENV"
+            echo "signing_note=Signed with your repository release keystore secrets." >> "$GITHUB_OUTPUT"
+          else
+            echo "Release secrets not configured; generating temporary upload-alias signing key for an installable Release APK."
+            TEMP_PASS="zigana-ci-release-temp"
+            keytool -genkeypair \
+              -keystore "$KEYSTORE_FILE" \
+              -storetype JKS \
+              -keyalg RSA \
+              -keysize 2048 \
+              -validity 10000 \
+              -alias upload \
+              -storepass "$TEMP_PASS" \
+              -keypass "$TEMP_PASS" \
+              -dname "CN=Zigana CI,O=Zigana,C=US"
+            {
+              echo "KEYSTORE_PATH=$KEYSTORE_FILE"
+              echo "STORE_PASSWORD=$TEMP_PASS"
+              echo "KEY_PASSWORD=$TEMP_PASS"
+            } >> "$GITHUB_ENV"
+            echo "signing_note=Signed with a temporary CI key so it installs directly on Android 14. Use the Debug APK for seamless future updates, or add RELEASE_KEYSTORE_BASE64, RELEASE_STORE_PASSWORD, and RELEASE_KEY_PASSWORD secrets." >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Run unit tests
+        run: ./gradlew :app:testDebugUnitTest --stacktrace
+
+      - name: Build Debug & Release APKs
+        run: ./gradlew :app:assembleDebug :app:assembleRelease --stacktrace
+
+      - name: Collect and rename APKs
+        run: |
+          OUT_DIR="$RUNNER_TEMP/zigana-apks"
+          rm -rf "$OUT_DIR"
+          mkdir -p "$OUT_DIR"
+
+          if [ ! -f app/build/outputs/apk/debug/app-debug.apk ]; then
+            echo "Missing app-debug.apk!"
+            find app/build/outputs/apk -maxdepth 3 || true
+            exit 1
+          fi
+          if [ ! -f app/build/outputs/apk/release/app-release.apk ]; then
+            echo "Missing app-release.apk!"
+            find app/build/outputs/apk -maxdepth 3 || true
+            exit 1
+          fi
+
+          cp app/build/outputs/apk/debug/app-debug.apk "$OUT_DIR/Zigana-debug.apk"
+          cp app/build/outputs/apk/release/app-release.apk "$OUT_DIR/Zigana-release.apk"
+          ls -lh "$OUT_DIR"
+
+      - name: Upload APK workflow artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: Zigana-APKs
+          path: ${{ runner.temp }}/zigana-apks/*.apk
+          retention-days: 30
+          if-no-files-found: error
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: zigana-build-${{ github.run_number }}
+          name: Zigana Build #${{ github.run_number }}
+          target_commitish: ${{ github.sha }}
+          make_latest: "true"
+          files: ${{ runner.temp }}/zigana-apks/*.apk
+          body: |
+            Automated Android APK build for **Zigana** (Android 7.0–16, tested for Android 14 / Redmi Note 12).
+
+            ### Downloads
+            - **`Zigana-debug.apk`** — Ready to install immediately and update smoothly over previous debug builds.
+            - **`Zigana-release.apk`** — Ready to install release build. ${{ steps.release_signing.outputs.signing_note }}
+
+            ### Install on Redmi Note 12 (Android 14 / HyperOS)
+            1. Tap the APK file above to download it.
+            2. Open the downloaded file and allow **Install from this source** if prompted.
