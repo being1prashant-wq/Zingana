@@ -1,0 +1,98 @@
+<resources>
+    <string name="app_name">Zigana</string>
+    <string name="widget_description">Borderless photo widget with adjustable rounded corners and custom click actions</string>
+
+    <!-- Home Screen -->
+    <string name="home_subtitle">Borderless home-screen photo widgets</string>
+    <string name="add_photo_widget">Add Photo Widget</string>
+    <string name="add_new_widget">Add New Widget</string>
+    <string name="my_widgets">My Widgets</string>
+    <string name="empty_state_title">Your home screen, pure photography</string>
+    <string name="empty_state_body">Pick any photo, crop it to your grid size, and pin it directly to your home screen with zero labels or borders.</string>
+    <string name="status_on_home_screen">On Home Screen</string>
+    <string name="status_saved_draft">Saved Draft</string>
+    <string name="action_pin_widget">Pin to Home</string>
+    <string name="action_edit">Edit</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_replace_photo">Replace Photo</string>
+    <string name="delete_dialog_title">Delete widget?</string>
+    <string name="delete_dialog_message">This removes the saved photo and crop configuration from the app.</string>
+    <string name="cancel">Cancel</string>
+    <string name="confirm_delete">Delete</string>
+    <string name="pin_unsupported_message">Your launcher does not support automatic pinning. Add Zigana from your home-screen widget picker.</string>
+    <string name="pin_requested_message">Follow your launcher prompt to place the widget on your home screen.</string>
+
+    <!-- Crop Editor -->
+    <string name="editor_title">Crop &amp; Frame</string>
+    <string name="configure_title">Configure Widget</string>
+    <string name="tab_crop">Crop</string>
+    <string name="tab_style">Style</string>
+    <string name="tab_click">On Click</string>
+    <string name="preset_custom">Custom</string>
+    <string name="preset_freeform">Freeform</string>
+    <string name="custom_size_title">Custom Grid Size</string>
+    <string name="horizontal_cells">Width (cells)</string>
+    <string name="vertical_cells">Height (cells)</string>
+    <string name="zoom_label">Zoom</string>
+    <string name="reset_crop">Reset</string>
+    <string name="preview_crop">Preview</string>
+    <string name="edit_crop">Edit</string>
+    <string name="save_widget">Save</string>
+    <string name="save_and_pin">Save &amp; Pin</string>
+    <string name="change_photo">Change Photo</string>
+    <string name="pick_photo_prompt">Choose a Photo</string>
+    <string name="pick_photo_subprompt">Select a JPG, PNG, or WebP image for this widget, or pick a saved widget below.</string>
+    <string name="saved_widgets_shortcut">Or reuse a saved widget</string>
+    <string name="loading_image">Preparing image…</string>
+    <string name="saving_image">Saving widget…</string>
+    <string name="error_loading_image">Could not load the selected image.</string>
+    <string name="error_saving_image">Could not save the cropped widget image.</string>
+    <string name="freeform_hint">Drag corners to adjust frame</string>
+    <string name="grid_ratio_format">%1$d×%2$d</string>
+    <string name="freeform_badge">Freeform</string>
+
+    <!-- Style & Custom Name -->
+    <string name="widget_name_label">Widget Name (internal only)</string>
+    <string name="widget_name_placeholder">e.g. My Music, Memories, Camera</string>
+    <string name="widget_name_helper">Only shown inside this app. Never displayed on the home screen.</string>
+    <string name="corner_radius_label">Corner Radius</string>
+    <string name="corner_radius_value_format">%1$ddp</string>
+
+    <!-- On Widget Click -->
+    <string name="on_widget_click_title">On Widget Click</string>
+    <string name="click_option_none">No Action</string>
+    <string name="click_option_open_app">Open Installed Application</string>
+    <string name="click_option_open_activity">Open Specific App Activity</string>
+    <string name="click_option_open_function">Open Specific App Function</string>
+    <string name="click_option_open_website">Open Website</string>
+    <string name="click_option_open_shortcut">Open Supported App Shortcut</string>
+    <string name="select_app_button">Select Application</string>
+    <string name="change_app_button">Change App</string>
+    <string name="search_apps_placeholder">Search installed apps…</string>
+    <string name="loading_apps">Loading apps…</string>
+    <string name="no_apps_found">No matching apps found</string>
+    <string name="select_activity_button">Select Activity</string>
+    <string name="no_activities_found">No exported activities found for this app</string>
+    <string name="select_function_button">Choose Supported Function</string>
+    <string name="website_url_label">Website URL</string>
+    <string name="website_url_placeholder">https://example.com</string>
+    <string name="shortcut_uri_label">Deep Link / Supported Shortcut URI</string>
+    <string name="shortcut_uri_placeholder">e.g. spotify:playlist:... or https://open.spotify.com/...</string>
+    <string name="shortcut_helper">Enter a supported deep link or leave blank to use an app shortcut intent.</string>
+    <string name="error_no_target_configured">No click action is configured for this widget.</string>
+    <string name="error_app_unavailable">Unable to open target app. It may be uninstalled or disabled.</string>
+    <string name="error_activity_unavailable">Unable to open the selected activity.</string>
+    <string name="error_function_unavailable">No app is available to handle this function.</string>
+    <string name="error_website_unavailable">Unable to open the website URL.</string>
+    <string name="error_shortcut_unavailable">Unable to open this shortcut or deep link.</string>
+
+    <!-- Content descriptions -->
+    <string name="cd_back">Navigate back</string>
+    <string name="cd_zoom_in">Zoom in</string>
+    <string name="cd_zoom_out">Zoom out</string>
+    <string name="cd_widget_preview">Cropped widget photo preview</string>
+    <string name="cd_decrement">Decrease</string>
+    <string name="cd_increment">Increase</string>
+    <string name="cd_clear_search">Clear search</string>
+    <string name="cd_app_icon">Application icon</string>
+</resources>

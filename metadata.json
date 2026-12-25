@@ -1,0 +1,6 @@
+{
+  "name": "Zigana",
+  "description": "Create clean, borderless home-screen photo widgets cropped to any grid size or freeform ratio.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
